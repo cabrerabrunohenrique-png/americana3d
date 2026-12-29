@@ -71,7 +71,7 @@
                     <div class='quadrado'>
 
                         <div class='imagem'>
-                            <a href='produto.php?id={$id}'>
+                            <a href='produtos/produtos.php?id={$id}'>
                                 <img src='{$imagem}' alt='{$nome}'>
                             </a>
                         </div>

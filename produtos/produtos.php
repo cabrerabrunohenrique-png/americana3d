@@ -1,3 +1,55 @@
+<?php
+
+$conexao = mysqli_connect("localhost","root","","americana3d");
+
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if (!$id || $id <= 0) {
+    exit("Produto inválido.");
+}
+
+$sql = "SELECT id, nome, descricao, valor
+        FROM produtos
+        WHERE id = ? AND ativo = 1";
+
+$stmt = mysqli_prepare($conexao, $sql);
+
+mysqli_stmt_bind_param($stmt, "i", $id);
+
+mysqli_stmt_execute($stmt);
+
+$resultado = mysqli_stmt_get_result($stmt);
+
+$linha = mysqli_fetch_assoc($resultado);
+
+if (!$linha) {
+    exit("Produto não encontrado.");
+}
+
+
+// Buscar as imagens do produto selecionado
+
+$sqlImagens = "SELECT caminho_imagem, ordem
+               FROM imagens_produtos
+               WHERE produto_id = ?
+               ORDER BY ordem ASC";
+
+$stmtImagens = mysqli_prepare($conexao, $sqlImagens);
+
+mysqli_stmt_bind_param($stmtImagens, "i", $id);
+
+mysqli_stmt_execute($stmtImagens);
+
+$resultadoImagens = mysqli_stmt_get_result($stmtImagens);
+
+$imagens = [];
+
+while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
+    $imagens[] = $foto['caminho_imagem'];
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="br-pt">
 <head>
@@ -37,7 +89,7 @@
                 <button type="submit" class="btn btn-success mb-4 mt-3 ms-auto">
                     <i class='bi bi-cart'> <span class="badge text-bg-primary" id="">0</span></i>
                 </button>
-                <input type="text" name="" id="">
+                <input type="text" name="produtos" id="produtos">
         </form>
     </div>
     <div class ="espaco">
@@ -45,30 +97,79 @@
     </div>
     <main class="quadro">
 
-        <!-- Imagens menores do produto -->
+       <!-- Imagens menores do produto -->
         <div class="variaveis">
-            <img src="../fotos/111.jpg" alt="Produto visto de frente">
-            <img src="../fotos/111.jpg" alt="Produto visto de lado">
-            <img src="../fotos/111.jpg" alt="Produto visto de trás">
-            <img src="../fotos/111.jpg" alt="Produto visto de cima">
+
+            <?php
+
+            foreach ($imagens as $indice => $imagem) {
+
+                if ($indice === 0) {
+                    continue;
+                }
+
+                $caminho = htmlspecialchars(
+                    "../" . $imagem,
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                echo "<img src='{$caminho}' alt='Imagem do produto'>";
+            }
+
+            ?>
+
         </div>
 
         <!-- Imagem principal -->
         <div class="principal">
-            <img src="../fotos/111.jpg" alt="Imagem principal do produto">
+
+            <?php
+
+            if (!empty($imagens)) {
+
+                $imagemPrincipal = htmlspecialchars(
+                    "../" . $imagens[0],
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                echo "<img src='{$imagemPrincipal}' alt='Imagem principal do produto'>";
+
+            } else {
+
+                echo "<img src='../fotos/sem-foto.jpg' alt='Produto sem imagem'>";
+
+            }
+
+            ?>
+
         </div>
 
         <!-- Descrição do produto -->
         <div class="descricao">
-            <h1>Nome do Produto</h1>
 
-            <p>Descrição detalhada do produto.</p>
+            <h1><?php echo htmlspecialchars($linha['nome']); ?></h1>
 
-            <h2>R$ 59,90</h2>
+            <p><?php echo htmlspecialchars($linha['descricao'] ?? ''); ?></p>
 
-            <button type="button">Comprar</button>
+            <h2>
+                R$ <?php echo number_format($linha['valor'], 2, ',', '.'); ?>
+            </h2>
+
+            <button
+                type="submit"
+                class="btn btn-outline-success"
+                onclick="fnAdicionarNoCarrinho(<?php echo (int)$linha['id']; ?>)"
+            >
+                <i class="bi bi-cart-plus"></i>
+                Comprar
+            </button>
+
         </div>
 
     </main>
+<script src="/js/app.js"></script>
+
 </body>
 </html>
