@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="br-pt">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,7 +25,8 @@
             <a class ="letramenu" href ="">contato</a>
         </div>
         <div>
-            <a class ="letramenu" href ="">quem somos</a>
+            
+            <a class ="letramenu" href ="../carrinho/carrinho.php">Meu carrinho</a>
         </div>
 
     </header>

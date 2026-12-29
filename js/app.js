@@ -29,20 +29,24 @@ function fnMostrarNumeroDeProdutos(){
     document.getElementById("produtos").value=listaDosProdutos
 }
 
-function fnExcluir(id){
-    document.getElementById("linha"+id).remove()
-    let lista_dos_codigos = localStorage.getItem("lista_dos_codigos")
-    let listaDosProdutos = JSON.parse(lista_dos_codigos) || []
+function fnExcluir(id) {
 
-    let listaNova = listaDosProdutos.filter(item => item !== id)
-    console.log(listaNova)
+    let lista_dos_codigos = localStorage.getItem("lista_dos_codigos");
 
-    localStorage.setItem("lista_dos_codigos", JSON.stringify(listaNova))
-    document.getElementById("produtos").value = listaNova
+    let listaDosProdutos = JSON.parse(lista_dos_codigos) || [];
 
-    document.getElementById("form_produtos").submit()
+    let listaNova = listaDosProdutos.filter(
+        item => Number(item) !== Number(id)
+    );
 
-    
+    localStorage.setItem(
+        "lista_dos_codigos",
+        JSON.stringify(listaNova)
+    );
+
+    document.getElementById("produtos").value = listaNova.join(",");
+
+    document.getElementById("form_produtos").submit();
 }
 
 

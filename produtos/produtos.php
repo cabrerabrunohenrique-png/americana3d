@@ -85,9 +85,9 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
 
     </header>
     <div class='menu'>
-        <form method="post" action="" id="">
+        <form method="post" action="../carrinho/carrinho.php" id="">
                 <button type="submit" class="btn btn-success mb-4 mt-3 ms-auto">
-                    <i class='bi bi-cart'> <span class="badge text-bg-primary" id="">0</span></i>
+                    <i class='bi bi-cart'> <span class="badge text-bg-primary" id=""></span></i>
                 </button>
                 <input type="text" name="produtos" id="produtos">
         </form>
@@ -158,7 +158,7 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
             </h2>
 
             <button
-                type="submit"
+                type="button"
                 class="btn btn-outline-success"
                 onclick="fnAdicionarNoCarrinho(<?php echo (int)$linha['id']; ?>)"
             >

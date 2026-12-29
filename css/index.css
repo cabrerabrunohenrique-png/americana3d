@@ -106,3 +106,11 @@
     box-sizing: border-box;
     background-color:black  ;
 }
+
+
+ .carrinho-titulo {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #333;
+        }
