@@ -33,56 +33,59 @@
         espacço
     </div>
     <main class="produtos">
+        <?php
+            $conexao = mysqli_connect("localhost","root","","americana3d");
 
-        <div  class="quadrado" >
-            <a href="/produtos/produtos.php">
-                <div class="imagem">
-                    <img src="../fotos/111.jpg" alt="Produto 1">
-                </div>
+        ?>
 
-                <div class="texto">
-                    <h2>Produto 1</h2>
-                    <p>Descrição do produto</p>
-                    <p>R$ 49,90</p>
-                </div>
-            </a>
-        </div>
+            <?php
 
-        <div class="quadrado">
-            <div class="imagem">
-                <img src="produto2.jpg" alt="Produto 2">
-            </div>
+            $sql = "SELECT
+                        p.id,
+                        p.nome,
+                        p.valor,
+                        i.caminho_imagem
+                    FROM produtos p
+                    LEFT JOIN imagens_produtos i
+                        ON p.id = i.produto_id
+                        AND i.ordem = 1
+                    WHERE p.ativo = 1";
 
-            <div class="texto">
-                <h2>Produto 2</h2>
-                <p>Descrição do produtos</p>
-                <p>R$ 59,90</p>
-            </div>
-        </div>
+            $resultado = mysqli_query($conexao, $sql);
 
-        <div class="quadrado">
-            <div class="imagem">
-                <img src="produto3.jpg" alt="Produto 3">
-            </div>
+            while($linha = mysqli_fetch_assoc($resultado)){
 
-            <div class="texto">
-                <h2>Produto 3</h2>
-                <p>Descrição do produto</p>
-                <p>R$ 69,90</p>
-            </div>
-        </div>
+                $id = (int) $linha['id'];
 
-        <div class="quadrado">
-            <div class="imagem">
-                <img src="produto4.jpg" alt="Produto 4">
-            </div>
+                $nome = htmlspecialchars($linha['nome'], ENT_QUOTES, 'UTF-8');
 
-            <div class="texto">
-                <h2>Produto 4</h2>
-                <p>Descrição do produto</p>
-                <p>R$ 79,90</p>
-            </div>
-        </div>
+                $valor = number_format((float)$linha['valor'], 2, ',', '.');
+
+                $imagem = htmlspecialchars(
+                    $linha['caminho_imagem'] ?? 'imagens/sem-foto.jpg',
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                echo "
+                    <div class='quadrado'>
+
+                        <div class='imagem'>
+                            <a href='produto.php?id={$id}'>
+                                <img src='{$imagem}' alt='{$nome}'>
+                            </a>
+                        </div>
+
+                        <div class='texto'>
+                            <h2>{$nome}</h2>
+                            <p>R$ {$valor}</p>
+                        </div>
+
+                    </div>
+                ";
+            }
+            mysqli_close($conexao);
+            ?>
 
     </main>
     
