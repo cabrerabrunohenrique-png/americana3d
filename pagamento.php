@@ -255,8 +255,7 @@
                                     >
                                 </div>
                             </div>
-
-                            <button type="submit" name="acao" value="gerar" class="btn btn-success">
+                            <button type="submit" name="acao" value="gerar" class="btn btn-success" href="criar_pedido.php" >
                                 <i class="bi bi-qr-code"></i> Gerar Pix ou Boleto
                             </button>
                         </form>
@@ -315,7 +314,7 @@
                                     rel="noopener noreferrer"
                                     class="btn btn-primary"
                                 >
-                                    <i class="bi bi-upc-scan"></i> Abrir / imprimir boleto
+                                    <i class="bi bi-upc-scan"></i> Abrir / imprimir 
                                 </a>
                             <?php endif; ?>
                         <?php endif; ?>

@@ -390,15 +390,14 @@
                                 </p>
                             </div>
 
-                           <form method="post" action="pagamento.php" class="m-0">
-                                <input type="hidden" name="pedido_id" value="<?= $pedidoId ?>">
-                                <input type="hidden" name="produtos" value="<?= htmlspecialchars($listaDeProdutos, ENT_QUOTES, 'UTF-8') ?>">
-                                <input type="hidden" name="valor_frete" value="<?= number_format((float)$resultadoFrete['valor'], 2, '.', '') ?>">
-                                <input type="hidden" name="total" value="<?= number_format($totalComFrete, 2, '.', '') ?>">
-                                <button type="submit" class="btn btn-success text-nowrap">
-                                    <i class="bi bi-check-circle"></i> Finalizar pedido
-                                </button>
-                            </form>
+                          <form method="post" action="pagamento.php" class="m-0">
+                            <input type="hidden" name="produtos" value="<?= htmlspecialchars($listaDeProdutos, ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="valor_frete" value="<?= number_format((float)$resultadoFrete['valor'], 2, '.', '') ?>">
+                            <input type="hidden" name="endereco_id" value="<?= (int)$enderecoId ?>">
+                            <button type="submit" class="btn btn-success text-nowrap">
+                                <i class="bi bi-check-circle"></i> Finalizar pedido
+                            </button>
+                        </form>
 
                             
 

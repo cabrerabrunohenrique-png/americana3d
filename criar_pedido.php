@@ -81,7 +81,7 @@ try {
     mysqli_commit($conexao);
     mysqli_close($conexao);
 
-    header("Location: ../frete.php?pedido={$pedidoId}");
+   // header("Location: ../pagamento.php?pedido={$pedidoId}");
     exit;
 } catch (Throwable $e) {
     mysqli_rollback($conexao);

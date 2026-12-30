@@ -200,9 +200,9 @@ mysqli_close($conexao);
         </form>
 
         <!-- FORMULÁRIO DE FINALIZAÇÃO -->
-        <form id="form_venda" method="post" action="/criar_pedido.php">
+        <form id="form_venda" method="post" action="../pagamento.php">
             <input type="hidden" name="produtos" id="produtos_venda">
-            
+            <input type="hidden" name="total" id="total_venda">
 
             <div class="d-flex justify-content-between mt-4">
                 <a href="../produtos/produtos1.php" class="btn btn-outline-secondary">
@@ -210,16 +210,17 @@ mysqli_close($conexao);
                     Continuar Comprando
                 </a>
 
-                <a href="../frete.php"
+                <button
                     type="button"
                     class="btn btn-success btn-finalizar"
                     onclick="fnFecharCompra()"
                 >
                     <i class="bi bi-check-circle"></i>
                     FECHAR COMPRA
-                </a>
+                </button>
             </div>
         </form>
+
 
 
     </main>
