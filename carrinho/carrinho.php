@@ -15,36 +15,9 @@
 
     <!-- CSS do seu site -->
     <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/carrinho.css">
 
-    <style>
-        .carrinho-container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 25px;
-            background-color: #fff;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
 
-        .carrinho-titulo {
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 25px;
-            color: #333;
-        }
-
-        .carrinho-total {
-            font-size: 24px;
-            font-weight: bold;
-            color: #198754;
-        }
-
-        .btn-finalizar {
-            padding: 12px 30px;
-            font-size: 18px;
-            border-radius: 8px;
-        }
-    </style>
 </head>
 
 <body>
@@ -59,8 +32,8 @@
     <!-- MENU -->
     <header class="menu">
         <div><a class="letramenu" href="../index.php">Início</a></div>
-        <div><a class="letramenu" href="">Produtos</a></div>
-        <div><a class="letramenu" href="">Contato</a></div>
+        <div><a class="letramenu" href="../produtos/produtos1.php">Produtos</a></div>
+        <div><a class="letramenu" href="../contato.php">Contato</a></div>
         <div><a class="letramenu" href="">Quem Somos</a></div>
     </header>
 
@@ -83,86 +56,123 @@
                         <th>ID</th>
                         <th>Produto</th>
                         <th>Preço</th>
+                        <th>Quantidade</th>
                         <th>Ação</th>
                     </tr>
                 </thead>
 
                 <tbody>
+<?php
 
-                    <?php
+$conexao = mysqli_connect(
+    "localhost",
+    "root",
+    "",
+    "americana3d"
+);
 
-                    $conexao = mysqli_connect(
-                        "localhost",
-                        "root",
-                        "",
-                        "americana3d"
-                    );
+$listaDeProdutos = $_POST['produtos'] ?? '';
 
-                    $listaDeProdutos = $_POST['produtos'] ?? '';
+$total = 0;
 
-                    $total = 0;
+if (!empty($listaDeProdutos)) {
 
-                    if (!empty($listaDeProdutos)) {
+    $idsBrutos = array_filter(
+        array_map('trim', explode(',', $listaDeProdutos)),
+        fn($id) => ctype_digit($id) && (int)$id > 0
+    );
 
-                        // Validar os IDs recebidos
-                        $ids = array_filter(
-                            array_map('trim', explode(',', $listaDeProdutos)),
-                            fn($id) => ctype_digit($id) && (int)$id > 0
-                        );
+    $idsInt = array_map('intval', $idsBrutos);
+    $contagemPorId = array_count_values($idsInt);
+    $idsUnicos = array_keys($contagemPorId);
 
-                        $ids = array_unique(array_map('intval', $ids));
+    if (!empty($idsUnicos)) {
 
-                        if (!empty($ids)) {
+        $listaSql = implode(',', $idsUnicos);
 
-                            $listaDeProdutos = implode(',', $ids);
+        $sql = "SELECT id, nome, valor
+                FROM produtos
+                WHERE id IN ($listaSql)";
 
-                            $sql = "SELECT id, nome, valor
-                                    FROM produtos
-                                    WHERE id IN ($listaDeProdutos)";
+        $resultado = mysqli_query($conexao, $sql);
 
-                            $resultado = mysqli_query($conexao, $sql);
+        while ($linha = mysqli_fetch_assoc($resultado)) {
 
-                            while ($linha = mysqli_fetch_assoc($resultado)) {
+            $id = (int)$linha['id'];
+            $quantidade = $contagemPorId[$id] ?? 1;
 
-                                $id = (int)$linha['id'];
+            $nome = htmlspecialchars(
+                $linha['nome'],
+                ENT_QUOTES,
+                'UTF-8'
+            );
 
-                                $nome = htmlspecialchars(
-                                    $linha['nome'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                );
+            $valor = (float)$linha['valor'];
+            $subtotal = $valor * $quantidade;
 
-                                $valor = (float)$linha['valor'];
+            $total += $subtotal;
 
-                                $total += $valor;
+            echo "<tr id='linha{$id}' class='linha-produto' data-id='{$id}' data-preco='{$valor}'>";
 
-                                echo "<tr id='linha{$id}'>";
+            echo "<td>{$id}</td>";
 
-                                echo "<td>{$id}</td>";
+            echo "<td>{$nome}</td>";
 
-                                echo "<td>{$nome}</td>";
+            echo "<td class='preco-item'>R$ " . number_format($subtotal, 2, ',', '.') . "</td>";
 
-                                echo "<td>R$ " . number_format($valor, 2, ',', '.') . "</td>";
+            echo "<td>
+                    <div class='input-group input-group-sm' style='max-width: 130px;'>
+                        <button
+                            type='button'
+                            class='btn btn-outline-secondary'
+                            onclick='fnAlterarQtd({$id}, -1)'
+                        >-</button>
+                        <input
+                            type='number'
+                            id='qtd{$id}'
+                            class='form-control text-center input-qtd'
+                            value='{$quantidade}'
+                            min='1'
+                            oninput='fnAtualizarTotal()'
+                        >
+                        <button
+                            type='button'
+                            class='btn btn-outline-secondary'
+                            onclick='fnAlterarQtd({$id}, 1)'
+                        >+</button>
+                    </div>
+                  </td>";
+    echo "<td>
+            <div class='d-flex gap-2'>
+                <button
+                    type='button'
+                    class='btn btn-outline-primary btn-sm'
+                    onclick='fnAtualizar({$id})'
+                >
+                    <i class='bi bi-arrow-clockwise'></i>
+                    Atualizar
+                </button>
 
-                                echo "<td>
-                                        <button
-                                            type='button'
-                                            class='btn btn-outline-danger btn-sm'
-                                            onclick='fnExcluir({$id})'
-                                        >
-                                            <i class='bi bi-trash'></i>
-                                            Excluir
-                                        </button>
-                                      </td>";
+                
+                <button
+                    type='button'
+                    class='btn btn-outline-danger btn-sm'
+                    onclick='fnExcluir({$id})'
+                >
+                    <i class='bi bi-trash'></i>
+                    Excluir
+                </button>
+            </div>
+        </td>";
 
-                                echo "</tr>";
-                            }
-                        }
-                    }
+            }
+        }
+    }
 
-                    mysqli_close($conexao);
+mysqli_close($conexao);
 
-                    ?>
+?>
+                  
 
                 </tbody>
 
@@ -190,31 +200,27 @@
         </form>
 
         <!-- FORMULÁRIO DE FINALIZAÇÃO -->
-        <form id="form_venda" method="post" action="vendas/vendas.php">
-
-            <input type="hidden" name="produtos" id="produtos">
-
-            <input type="hidden" name="total" id="total_venda">
+        <form id="form_venda" method="post" action="/criar_pedido.php">
+            <input type="hidden" name="produtos" id="produtos_venda">
+            
 
             <div class="d-flex justify-content-between mt-4">
-
-                <a href="../index.php" class="btn btn-outline-secondary">
+                <a href="../produtos/produtos1.php" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i>
                     Continuar Comprando
                 </a>
 
-                <button
+                <a href="../frete.php"
                     type="button"
                     class="btn btn-success btn-finalizar"
                     onclick="fnFecharCompra()"
                 >
                     <i class="bi bi-check-circle"></i>
                     FECHAR COMPRA
-                </button>
-
+                </a>
             </div>
-
         </form>
+
 
     </main>
 

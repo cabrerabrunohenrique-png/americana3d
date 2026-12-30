@@ -8,7 +8,7 @@ if (!$id || $id <= 0) {
     exit("Produto inválido.");
 }
 
-$sql = "SELECT id, nome, descricao, valor
+$sql = "SELECT id, nome, descricao,comprimento, largura,profundidade, material, cor,peso, valor
         FROM produtos
         WHERE id = ? AND ativo = 1";
 
@@ -51,7 +51,7 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
 ?>
 
 <!DOCTYPE html>
-<html lang="br-pt">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -59,16 +59,14 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
     <link rel="stylesheet" href="../css/index.css" >
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <title>Inicio</title>
+    <title>produto</title>
 </head>
 <body>
     <div class="logotipo">
         <h1>Americana 3D</h1>
     </div>
 
-    <div class ="espaco">
-        espacço
-    </div>
+   
     <header class ="menu">
         <div>
             <a class ="letramenu" href ="/index.php">inicio</a>
@@ -80,21 +78,20 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
             <a class ="letramenu" href ="">contato</a>
         </div>
         <div>
-            <a class ="letramenu" href ="">quem somos</a>
+            <a id="link-carrinho" class="btn btn-success mb-4 mt-3 ms-auto" href="/carrinho/carrinho.php">
+                <i class="bi bi-cart"></i> Meu carrinho
+                <span class=" badge text-bg-danger " id="qtd-carrinho"></span>
+            </a>
         </div>
 
     </header>
-    <div class='menu'>
-        <form method="post" action="../carrinho/carrinho.php" id="">
-                <button type="submit" class="btn btn-success mb-4 mt-3 ms-auto">
-                    <i class='bi bi-cart'> <span class="badge text-bg-primary" id=""></span></i>
-                </button>
-                <input type="text" name="produtos" id="produtos">
-        </form>
+    <div class=''>
+        <form method="post" action="../carrinho/carrinho.php" id="">         
+            <input type="hidden" name="produtos" id="produtos">
+        </form> 
+        <p id="mensagem" class="msg"></p>
     </div>
-    <div class ="espaco">
-        espacço
-    </div>
+    
     <main class="quadro">
 
        <!-- Imagens menores do produto -->
@@ -147,26 +144,73 @@ while ($foto = mysqli_fetch_assoc($resultadoImagens)) {
         </div>
 
         <!-- Descrição do produto -->
-        <div class="descricao">
+       <div class="descricao card border-0 shadow-sm p-">
+            <h1 class="h3 fw-bold mb-2">
+                <?php echo htmlspecialchars($linha['nome'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+            </h1>
 
-            <h1><?php echo htmlspecialchars($linha['nome']); ?></h1>
+            <div class="fs-2 fw-bold text-success mb-3">
+                R$ <?php echo number_format((float)($linha['valor'] ?? 0), 2, ',', '.'); ?>
+            </div>
 
-            <p><?php echo htmlspecialchars($linha['descricao'] ?? ''); ?></p>
+            <?php if (!empty($linha['descricao'])): ?>
+                <p class="text-body-secondary mb-4">
+                    <?php echo nl2br(htmlspecialchars($linha['descricao'], ENT_QUOTES, 'UTF-8')); ?>
+                </p>
+            <?php endif; ?>
 
-            <h2>
-                R$ <?php echo number_format($linha['valor'], 2, ',', '.'); ?>
+            <h2 class="h6 text-uppercase text-body-secondary fw-semibold mb-2">
+                Especificações
             </h2>
 
-            <button
-                type="button"
-                class="btn btn-outline-success"
-                onclick="fnAdicionarNoCarrinho(<?php echo (int)$linha['id']; ?>)"
-            >
-                <i class="bi bi-cart-plus"></i>
-                Comprar
-            </button>
+            <dl class="row g-2 small border-top border-bottom py-3 mb-4">
+                <dt class="col-5 text-body-secondary fw-normal">Comprimento</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo number_format((float)($linha['comprimento'] ?? 0), 2, ',', '.'); ?> cm
+                </dd>
 
+                <dt class="col-5 text-body-secondary fw-normal">Largura</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo number_format((float)($linha['largura'] ?? 0), 2, ',', '.'); ?> cm
+                </dd>
+
+                <dt class="col-5 text-body-secondary fw-normal">Profundidade</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo number_format((float)($linha['profundidade'] ?? 0), 2, ',', '.'); ?> cm
+                </dd>
+
+                <dt class="col-5 text-body-secondary fw-normal">Material</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo htmlspecialchars($linha['material'] ?? '-', ENT_QUOTES, 'UTF-8'); ?>
+                </dd>
+
+                <dt class="col-5 text-body-secondary fw-normal">Cor</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo htmlspecialchars($linha['cor'] ?? '-', ENT_QUOTES, 'UTF-8'); ?>
+                </dd>
+
+                <dt class="col-5 text-body-secondary fw-normal">Peso</dt>
+                <dd class="col-7 mb-0 fw-semibold">
+                    <?php echo number_format((float)($linha['peso'] ?? 0), 2, ',', '.'); ?> g
+                </dd>
+            </dl>
+        </div>        
+        <div class=" gap-2">
+                <button
+                    type="button"
+                    class="btn btn-success btn-lg px-4"
+                    onclick="fnAdicionarNoCarrinho(<?php echo (int)$linha['id']; ?>, <?php echo htmlspecialchars(json_encode($linha['nome']), ENT_QUOTES, 'UTF-8'); ?>)"
+                >
+                    <i class="bi bi-cart-plus me-1"></i>
+                    Comprar
+                </button>
+
+                <a href="produtos1.php" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Continuar Comprando
+                </a>
         </div>
+        
 
     </main>
 <script src="/js/app.js"></script>
