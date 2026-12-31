@@ -6,9 +6,7 @@
     <link rel="stylesheet" href="../css/index.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link href="https://jsdelivr.net" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://jsdelivr.net">
-    <title>Pagamento | Americana 3D</title>
+    <title>Pagamentos | Americana 3D</title>
 </head>
 <body>
     <div class="logotipo">
@@ -19,13 +17,20 @@
 
     <header class="menu">
         <div>
-            <a class="letramenu" href="../index.php">inicio</a>
+            <a class="letramenu" href="../index.php">
+                <i class="bi bi-house"></i> Início
+            </a>
         </div>
         <div>
-            <a class="letramenu" href="../produtos/produtos1.php">produtos</a>
+            <a class="letramenu" href="../produtos/produtos1.php">
+                <i class="bi bi-grid"></i> Produtos
+            </a>
         </div>
+
         <div>
-            <a class="letramenu" href="../contato/contato.php">contato</a>
+            <a class="letramenu" href="contato.php">
+                <i class="bi bi-envelope"></i> Contato
+            </a>
         </div>
         <div>
             <a id="link-carrinho" class="btn btn-success mb-4 mt-3 ms-auto" href="/carrinho/carrinho.php">
@@ -47,9 +52,11 @@
         $tipoAlerta = '';
         $dadosCobranca = null;
 
+        $pedidoId = (int)($_GET['pedido_id'] ?? $_POST['pedido_id'] ?? 0);
         $listaDeProdutos = $_POST['produtos'] ?? '';
-        $valorFrete = max(0, (float)($_POST['valor_frete'] ?? 0));
         $subtotalProdutos = 0.0;
+        $valorFrete = max(0, (float)($_POST['valor_frete'] ?? 0));
+        $totalFinal = 0.0;
 
         $formaPagamento = $_POST['forma_pagamento'] ?? 'pix';
         $nome = trim($_POST['nome'] ?? '');
@@ -57,9 +64,29 @@
         $cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
 
         $conexao = mysqli_connect("localhost", "root", "", "americana3d");
-        if ($conexao) {
-            mysqli_set_charset($conexao, 'utf8mb4');
+        if (!$conexao) {
+            die('Erro na conexão com o banco: ' . mysqli_connect_error());
+        }
 
+        mysqli_set_charset($conexao, 'utf8mb4');
+
+        if ($pedidoId > 0) {
+            $stmtPedido = mysqli_prepare(
+                $conexao,
+                "SELECT subtotal_produtos, valor_frete, valor_total FROM pedidos WHERE id = ?"
+            );
+            if ($stmtPedido) {
+                mysqli_stmt_bind_param($stmtPedido, "i", $pedidoId);
+                mysqli_stmt_execute($stmtPedido);
+                $resPedido = mysqli_stmt_get_result($stmtPedido);
+                if ($pedido = mysqli_fetch_assoc($resPedido)) {
+                    $subtotalProdutos = (float)$pedido['subtotal_produtos'];
+                    $valorFrete = (float)$pedido['valor_frete'];
+                    $totalFinal = (float)$pedido['valor_total'];
+                }
+                mysqli_stmt_close($stmtPedido);
+            }
+        } elseif ($listaDeProdutos !== '') {
             $idsBrutos = array_filter(
                 array_map('trim', explode(',', $listaDeProdutos)),
                 fn($id) => ctype_digit($id) && (int)$id > 0
@@ -76,9 +103,9 @@
                     $subtotalProdutos += (float)$item['valor'] * ($contagemPorId[$idItem] ?? 1);
                 }
             }
+            $totalFinal = round($subtotalProdutos + $valorFrete, 2);
         }
 
-        $totalFinal = round($subtotalProdutos + $valorFrete, 2);
         if ($totalFinal <= 0 && isset($_POST['total'])) {
             $totalFinal = round(max(0, (float)$_POST['total']), 2);
         }
@@ -113,7 +140,7 @@
                     ],
                 ];
 
-                $ch = curl_init('https://api.mercadopago.com/v1/payments');
+                $ch = curl_init('https://mercadopago.com');
                 curl_setopt_array($ch, [
                     CURLOPT_POST => true,
                     CURLOPT_RETURNTRANSFER => true,
@@ -144,27 +171,25 @@
                     $qrCodeBase64 = (string)($resposta['point_of_interaction']['transaction_data']['qr_code_base64'] ?? '');
                     $linkBoleto = (string)($resposta['transaction_details']['external_resource_url'] ?? '');
 
-                    if ($conexao) {
-                        $sql = "INSERT INTO pagamentos
-                                    (payment_id, forma_pagamento, status, valor_total, nome_cliente, email_cliente, cpf_cliente, qr_code, link_boleto)
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                        $stmt = mysqli_prepare($conexao, $sql);
-                        mysqli_stmt_bind_param(
-                            $stmt,
-                            "sssdsssss",
-                            $paymentId,
-                            $formaPagamento,
-                            $statusPagamento,
-                            $totalFinal,
-                            $nome,
-                            $email,
-                            $cpf,
-                            $qrCode,
-                            $linkBoleto
-                        );
-                        mysqli_stmt_execute($stmt);
-                        mysqli_stmt_close($stmt);
-                    }
+                    $sql = "INSERT INTO pagamentos
+                                (payment_id, forma_pagamento, status, valor_total, nome_cliente, email_cliente, cpf_cliente, qr_code, link_boleto)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    $stmt = mysqli_prepare($conexao, $sql);
+                    mysqli_stmt_bind_param(
+                        $stmt,
+                        "sssdsssss",
+                        $paymentId,
+                        $formaPagamento,
+                        $statusPagamento,
+                        $totalFinal,
+                        $nome,
+                        $email,
+                        $cpf,
+                        $qrCode,
+                        $linkBoleto
+                    );
+                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_close($stmt);
 
                     $dadosCobranca = [
                         'id' => $paymentId,
@@ -182,9 +207,7 @@
             }
         }
 
-        if ($conexao) {
-            mysqli_close($conexao);
-        }
+        mysqli_close($conexao);
         ?>
 
         <?php if ($mensagemStatus !== ''): ?>
@@ -200,11 +223,12 @@
                         <h2 class="h4 mb-3">Escolha como pagar</h2>
 
                         <form method="post" action="pagamento.php">
+                            <input type="hidden" name="pedido_id" value="<?= (int)$pedidoId ?>">
                             <input type="hidden" name="produtos" value="<?= htmlspecialchars($listaDeProdutos, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="valor_frete" value="<?= number_format($valorFrete, 2, '.', '') ?>">
                             <input type="hidden" name="total" value="<?= number_format($totalFinal, 2, '.', '') ?>">
 
-                            <div class="mb-3">
+                                <div class="mb-3">
                                 <label class="form-label d-block">Forma de pagamento</label>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="forma_pagamento" id="forma_pix" value="pix" <?= $formaPagamento === 'pix' ? 'checked' : '' ?>>
@@ -255,7 +279,8 @@
                                     >
                                 </div>
                             </div>
-                            <button type="submit" name="acao" value="gerar" class="btn btn-success" href="criar_pedido.php" >
+
+                            <button type="submit" name="acao" value="gerar" class="btn btn-success">
                                 <i class="bi bi-qr-code"></i> Gerar Pix ou Boleto
                             </button>
                         </form>
@@ -314,7 +339,7 @@
                                     rel="noopener noreferrer"
                                     class="btn btn-primary"
                                 >
-                                    <i class="bi bi-upc-scan"></i> Abrir / imprimir 
+                                    <i class="bi bi-upc-scan"></i> Abrir / imprimir
                                 </a>
                             <?php endif; ?>
                         <?php endif; ?>
@@ -327,3 +352,4 @@
     <script src="/js/app.js"></script>
 </body>
 </html>
+

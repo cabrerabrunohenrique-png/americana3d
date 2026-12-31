@@ -1,5 +1,6 @@
 <?php
 $listaDeProdutos = $_POST['produtos'] ?? '';
+$valorFrete = round(max(0, (float)($_POST['valor_frete'] ?? 0)), 2);
 
 $idsBrutos = array_filter(
     array_map('trim', explode(',', $listaDeProdutos)),
@@ -48,14 +49,15 @@ if (empty($itens)) {
 }
 
 $subtotalProdutos = round($subtotalProdutos, 2);
+$valorTotal = round($subtotalProdutos + $valorFrete, 2);
 
 mysqli_begin_transaction($conexao);
 
 try {
     $sqlPedido = "INSERT INTO pedidos (subtotal_produtos, valor_frete, valor_total, status)
-                  VALUES (?, 0.00, ?, 'aberto')";
+                  VALUES (?, ?, ?, 'aberto')";
     $stmtPedido = mysqli_prepare($conexao, $sqlPedido);
-    mysqli_stmt_bind_param($stmtPedido, "dd", $subtotalProdutos, $subtotalProdutos);
+    mysqli_stmt_bind_param($stmtPedido, "ddd", $subtotalProdutos, $valorFrete, $valorTotal);
     mysqli_stmt_execute($stmtPedido);
     $pedidoId = (int)mysqli_insert_id($conexao);
     mysqli_stmt_close($stmtPedido);
@@ -81,10 +83,10 @@ try {
     mysqli_commit($conexao);
     mysqli_close($conexao);
 
-   // header("Location: ../pagamento.php?pedido={$pedidoId}");
+    header('Location: pagamento.php?pedido_id=' . $pedidoId);
     exit;
 } catch (Throwable $e) {
     mysqli_rollback($conexao);
     mysqli_close($conexao);
-    die('Não foi possível criar o pedido.');
+    die('Não foi possível criar o pedido: ' . $e->getMessage());
 }
