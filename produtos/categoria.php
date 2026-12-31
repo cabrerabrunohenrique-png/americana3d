@@ -36,24 +36,35 @@ $resultado = mysqli_stmt_get_result($stmt);
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <title><?php echo $categoriaTitulo; ?></title>
 </head>
+</head>
+
 <body>
+
+    <!-- CABEÇALHO -->
     <div class="logotipo">
-        <h1>Americana 3D</h1>
+        <h1>Americana <span>3D</span></h1>
+        <p>Transformando ideias em realidade</p>
     </div>
 
-    <div class="espaco">
-        espacço
-    </div>
-
+    <!-- MENU -->
     <header class="menu">
+
         <div>
-            <a class="letramenu" href="../index.php">inicio</a>
+            <a class="letramenu" href="../index.php">
+                <i class="bi bi-house"></i> Início
+            </a>
         </div>
+
         <div>
-            <a class="letramenu" href="../produtos/produtos1.php">produtos</a>
+            <a class="letramenu" href="../produtos/produtos1.php">
+                <i class="bi bi-grid"></i> Produtos
+            </a>
         </div>
+
         <div>
-            <a class="letramenu" href="">contato</a>
+            <a class="letramenu" href="../contato.php">
+                <i class="bi bi-envelope"></i> Contato
+            </a>
         </div>
         <div>
             <a id="link-carrinho" class="btn btn-success mb-4 mt-3 ms-auto" href="/carrinho/carrinho.php">

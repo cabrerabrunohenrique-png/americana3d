@@ -22,20 +22,37 @@
 
 <body>
 
-    <!-- LOGOTIPO -->
+    <!-- CABEÇALHO -->
     <div class="logotipo">
-        <h1>Americana 3D</h1>
+        <h1>Americana <span>3D</span></h1>
+        <p>Transformando ideias em realidade</p>
     </div>
-
-    <div class="espaco"></div>
 
     <!-- MENU -->
     <header class="menu">
-        <div><a class="letramenu" href="../index.php">Início</a></div>
-        <div><a class="letramenu" href="../produtos/produtos1.php">Produtos</a></div>
-        <div><a class="letramenu" href="../contato.php">Contato</a></div>
-        <div><a class="letramenu" href="">Quem Somos</a></div>
+
+        <div>
+            <a class="letramenu" href="../index.php">
+                <i class="bi bi-house"></i> Início
+            </a>
+        </div>
+
+        <div>
+            <a class="letramenu" href="../produtos/produtos1.php">
+                <i class="bi bi-grid"></i> Produtos
+            </a>
+        </div>
+
+        <div>
+            <a class="letramenu" href="../contato.php">
+                <i class="bi bi-envelope"></i> Contato
+            </a>
+        </div>
+
+       
+
     </header>
+
 
     <div class="espaco"></div>
 
@@ -200,7 +217,7 @@ mysqli_close($conexao);
         </form>
 
         <!-- FORMULÁRIO DE FINALIZAÇÃO -->
-        <form id="form_venda" method="post" action="../pagamento.php">
+        <form id="form_venda" method="post" action="../frete.php">
             <input type="hidden" name="produtos" id="produtos_venda">
             <input type="hidden" name="total" id="total_venda">
 

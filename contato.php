@@ -9,29 +9,40 @@
     <title>Contato | Americana 3D</title>
 </head>
 <body>
+
+    <!-- CABEÇALHO -->
     <div class="logotipo">
-        <h1>Americana 3D</h1>
+        <h1>Americana <span>3D</span></h1>
+        <p>Transformando ideias em realidade</p>
     </div>
 
-    <div class="espaco"></div>
-
+    <!-- MENU -->
     <header class="menu">
+
         <div>
-            <a class="letramenu" href="../index.php">inicio</a>
-        </div>
-        <div>
-            <a class="letramenu" href="../produtos/produtos1.php">produtos</a>
-        </div>
-        <div>
-            <a class="letramenu" href="contato.php">contato</a>
-        </div>
-        <div>
-            <a id="link-carrinho" class="btn btn-success mb-4 mt-3 ms-auto" href="/carrinho/carrinho.php">
-                <i class="bi bi-cart"></i> Meu carrinho
-                <span class="badge text-bg-danger" id="qtd-carrinho"></span>
+            <a class="letramenu" href="../index.php">
+                <i class="bi bi-house"></i> Início
             </a>
         </div>
+
+        <div>
+            <a class="letramenu" href="../produtos/produtos1.php">
+                <i class="bi bi-grid"></i> Produtos
+            </a>
+        </div>
+
+        
+
+        <div>
+            <a id="link-carrinho" class="btn btn-success" href="/carrinho/carrinho.php">
+                <i class="bi bi-cart3"></i>
+                Meu Carrinho
+                <span class="badge text-bg-danger" id="qtd-carrinho">0</span>
+            </a>
+        </div>
+
     </header>
+
 
     <div class="categoria">
         <h1>CONTATO</h1>

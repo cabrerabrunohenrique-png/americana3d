@@ -1,134 +1,253 @@
+/* =====================================
+   CONFIGURAÇÕES GERAIS
+===================================== */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+}
+
+
+/* =====================================
+   LOGOTIPO
+===================================== */
 
 .logotipo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
     width: 100%;
-    height: 10vh;
-
-    border: 2px solid black;
-    border-radius: 10px;
-}
-
-
-
-.logotipo h1 {
-    font-family: Arial, sans-serif;
-    font-size: 40px;
-    font-weight: 800;
-    color: #222;
-    text-shadow: 2px 2px 4px rgb(175, 74, 81);
-}
-
-.categoria {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    width: 100%;
-    height: 10vh;
-
-}
-
-.categoria h1 {
-    font-family: Arial, sans-serif;
-    font-size: 40px;
-    font-weight: 800;
-    color: #0e0bd3;
-    text-shadow: 2px 2px 4px rgb(175, 74, 81);
-}
-
-
-
-.menu {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: center;
-    width: 100%;
-    height: 10vh;
-    border: 2px solid black;
-}
-
-.letramenu {
-    text-transform: uppercase;
-    text-decoration: none;
-    font-size: 18px;
-    font-weight: bold;
-    color: black;
-}
-
-.produtos {
-    display: flex;
-    justify-content: center;
-    /*align-items: center;*/
-    flex-wrap: wrap;
-    gap: 20px;
-
-    width: 100%;
-    min-height: 80vh;
-}
-
-.quadrado {
-    width: 250px;
-    height: 350px;
+    min-height: 120px;
 
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
 
-    border: 2px solid black;
-    border-radius: 10px;
+    background: linear-gradient(135deg, #14532d, #198754);
+    color: white;
+
+    text-align: center;
+    padding: 20px;
+}
+
+.logotipo h1 {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.logotipo span {
+    color: #a7f3d0;
+}
+
+.logotipo p {
+    font-size: 15px;
+    margin: 0;
+    opacity: 0.9;
+}
+
+
+/* =====================================
+   MENU
+===================================== */
+
+.menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 35px;
+    padding: 18px 20px;
+
+    background-color: white;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.letramenu {
+    text-decoration: none;
+    text-transform: uppercase;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #333;
+    transition: color 0.3s;
+}
+
+.letramenu:hover {
+    color: #198754;
+}
+
+.letramenu i {
+    margin-right: 5px;
+}
+
+
+/* =====================================
+   CARRINHO
+===================================== */
+
+#link-carrinho {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 18px;
+    border-radius: 8px;
+
+    font-weight: 600;
+    text-decoration: none;
+}
+
+
+/* =====================================
+   TÍTULO DAS CATEGORIAS
+===================================== */
+
+.categoria {
+    text-align: center;
+    padding: 50px 20px 20px;
+}
+
+.categoria h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #222;
+}
+
+.categoria p {
+    font-size: 16px;
+    color: #666;
+    margin-top: 10px;
+}
+
+
+/* =====================================
+   ÁREA DOS PRODUTOS
+===================================== */
+
+.produtos {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 30px 20px 70px;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+}
+
+
+/* =====================================
+   CARDS DAS CATEGORIAS
+===================================== */
+
+.quadrado {
+    background-color: white;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
 
     overflow: hidden;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
 }
+
+.quadrado:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =====================================
+   IMAGENS
+===================================== */
 
 .imagem {
     width: 100%;
-    height: 65%;
+    height: 240px;
+
+    background-color: #f9fafb;
+    overflow: hidden;
 }
 
 .imagem img {
     width: 100%;
     height: 100%;
+
     object-fit: contain;
+    padding: 15px;
+
+    transition: transform 0.4s ease;
 }
+
+.quadrado:hover .imagem img {
+    transform: scale(1.08);
+}
+
+
+/* =====================================
+   TEXTO DOS CARDS
+===================================== */
 
 .texto {
-    width: 100%;
-    height: 35%;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-
+    padding: 20px;
     text-align: center;
-    padding: 10px;
-    box-sizing: border-box;
+}
+
+.texto h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.texto h2 a {
+    text-decoration: none;
+    color: #222;
+}
+
+.texto h2 a:hover {
+    color: #198754;
 }
 
 
-.espaco {
-    display: block;
-    width: 100%;
-    height: 5vh;
-    border: 2px solid black;
-    /*border-radius: 10px;*/
-    box-sizing: border-box;
-    background-color:black  ;
+/* =====================================
+   BOTÃO VER PRODUTOS
+===================================== */
+
+.ver-produtos {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    background-color: #198754;
+    color: white;
+
+    padding: 10px 20px;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: background-color 0.3s;
+}
+
+.ver-produtos:hover {
+    background-color: #146c43;
+    color: white;
 }
 
 
- .carrinho-titulo {
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 25px;
-            color: #333;
-        }
+/* =====================================
+   RODAPÉ
