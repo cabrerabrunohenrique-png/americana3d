@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/index.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/carrinho.css">
     <title>Pagamentos | Americana 3D</title>
 </head>
 <body>
@@ -26,9 +29,8 @@
                 <i class="bi bi-grid"></i> Produtos
             </a>
         </div>
-
         <div>
-            <a class="letramenu" href="contato.php">
+            <a class="letramenu" href="../contato/contato.php">
                 <i class="bi bi-envelope"></i> Contato
             </a>
         </div>
@@ -46,7 +48,8 @@
 
     <main class="container my-4">
         <?php
-        $accessToken = getenv('MP_ACCESS_TOKEN') ?: 'SEU_ACCESS_TOKEN_DE_TESTE';
+        $accessToken = getenv('MP_ACCESS_TOKEN') ?: 'APP_USR-1367513480153519-123114-e8b2718b25231cd910e38ab3b0b57895-2558911192';
+
 
         $mensagemStatus = '';
         $tipoAlerta = '';
@@ -125,7 +128,7 @@
                 $primeiroNome = $partesNome[0];
                 $sobrenome = $partesNome[1] ?? $partesNome[0];
 
-                $payload = [
+               /* $payload = [
                     'transaction_amount' => $totalFinal,
                     'description' => 'Pedido Americana 3D',
                     'payment_method_id' => $formaPagamento,
@@ -140,7 +143,14 @@
                     ],
                 ];
 
-                $ch = curl_init('https://mercadopago.com');
+                $esquema = 'https';
+                $hostApi = implode('.', ['api', 'mercadopago', 'com']);
+                $caminhoApi = implode('/', ['', 'v1', 'payments']);
+                $urlApiMercadoPago = $esquema . '://' . $hostApi . $caminhoApi;
+
+                $ch = curl_init($urlApiMercadoPago);
+
+
                 curl_setopt_array($ch, [
                     CURLOPT_POST => true,
                     CURLOPT_RETURNTRANSFER => true,
@@ -161,7 +171,11 @@
                 $resposta = json_decode($respostaRaw ?: '', true);
 
                 if ($erroCurl !== '' || $httpCode < 200 || $httpCode >= 300 || !is_array($resposta)) {
-                    $detalheApi = $resposta['message'] ?? $erroCurl ?: 'Verifique o Access Token e os dados enviados.';
+                    $causa = $resposta['cause'][0]['description'] ?? '';
+                    $detalheApi = $resposta['message'] ?? $erroCurl ?: ("HTTP {$httpCode} - resposta: " . substr((string)$respostaRaw, 0, 200));
+                    if ($causa !== '') {
+                        $detalheApi .= " ({$causa})";
+                    }
                     $mensagemStatus = 'Erro ao gerar cobrança: ' . $detalheApi;
                     $tipoAlerta = 'danger';
                 } else {
@@ -169,7 +183,87 @@
                     $statusPagamento = (string)($resposta['status'] ?? 'pending');
                     $qrCode = (string)($resposta['point_of_interaction']['transaction_data']['qr_code'] ?? '');
                     $qrCodeBase64 = (string)($resposta['point_of_interaction']['transaction_data']['qr_code_base64'] ?? '');
-                    $linkBoleto = (string)($resposta['transaction_details']['external_resource_url'] ?? '');
+                    $linkBoleto = (string)($resposta['transaction_details']['external_resource_url'] ?? '');*/
+                    
+                    $isPix = $formaPagamento === 'pix';
+                    $valorFormatado = number_format($totalFinal, 2, '.', '');
+
+                    $payload = [
+                        'type' => 'online',
+                        'total_amount' => $valorFormatado,
+                        'external_reference' => 'pedido_' . ($pedidoId > 0 ? $pedidoId : time()),
+                        'processing_mode' => 'automatic',
+                        'config' => [
+                            'location' => [
+                                'state_id' => 'BR-SP',
+                            ],
+                        ],
+                        'transactions' => [
+                            'payments' => [
+                                [
+                                    'amount' => $valorFormatado,
+                                    'payment_method' => [
+                                        'id' => $formaPagamento,
+                                        'type' => $isPix ? 'bank_transfer' : 'ticket',
+                                    ],
+                                ],
+                            ],
+                        ],
+                        'payer' => [
+                            'email' => $email,
+                            'first_name' => $primeiroNome,
+                            'last_name' => $sobrenome,
+                            'identification' => [
+                                'type' => 'CPF',
+                                'number' => $cpf,
+                            ],
+                        ],
+                    ];
+
+                    $esquema = 'https';
+                    $hostApi = implode('.', ['api', 'mercadopago', 'com']);
+                    $caminhoApi = implode('/', ['', 'v1', 'orders']);
+                    $urlApiMercadoPago = $esquema . '://' . $hostApi . $caminhoApi;
+
+                    $ch = curl_init($urlApiMercadoPago);
+                    curl_setopt_array($ch, [
+                        CURLOPT_POST => true,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_TIMEOUT => 20,
+                        CURLOPT_HTTPHEADER => [
+                            'accept: application/json',
+                            'Content-Type: application/json',
+                            'Authorization: Bearer ' . $accessToken,
+                            'X-Idempotency-Key: ' . uniqid('pedido_', true),
+                        ],
+                        CURLOPT_POSTFIELDS => json_encode($payload),
+                    ]);
+
+                    $respostaRaw = curl_exec($ch);
+                    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    $erroCurl = curl_error($ch);
+                    curl_close($ch);
+
+                    $resposta = json_decode($respostaRaw ?: '', true);
+
+                    if ($erroCurl !== '' || $httpCode < 200 || $httpCode >= 300 || !is_array($resposta)) {
+                        $causa = $resposta['errors'][0]['message'] ?? $resposta['cause'][0]['description'] ?? '';
+                        $detalheApi = $resposta['message'] ?? $erroCurl ?: ("HTTP {$httpCode} - resposta: " . substr((string)$respostaRaw, 0, 200));
+                        if ($causa !== '') {
+                            $detalheApi .= " ({$causa})";
+                        }
+                        $mensagemStatus = 'Erro ao gerar cobrança: ' . $detalheApi;
+                        $tipoAlerta = 'danger';
+                    } else {
+                        $pagamentoRetorno = $resposta['transactions']['payments'][0] ?? [];
+                        $metodoRetorno = $pagamentoRetorno['payment_method'] ?? [];
+
+                        $paymentId = (string)($pagamentoRetorno['id'] ?? $resposta['id'] ?? '');
+                        $statusPagamento = (string)($pagamentoRetorno['status'] ?? $resposta['status'] ?? 'action_required');
+                        $qrCode = (string)($metodoRetorno['qr_code'] ?? '');
+                        $qrCodeBase64 = (string)($metodoRetorno['qr_code_base64'] ?? '');
+                        $linkBoleto = (string)($metodoRetorno['ticket_url'] ?? '');
+
 
                     $sql = "INSERT INTO pagamentos
                                 (payment_id, forma_pagamento, status, valor_total, nome_cliente, email_cliente, cpf_cliente, qr_code, link_boleto)
@@ -224,11 +318,13 @@
 
                         <form method="post" action="pagamento.php">
                             <input type="hidden" name="pedido_id" value="<?= (int)$pedidoId ?>">
+                        
+                            <input type="hidden" name="pedido_id" value="<?= (int)$pedidoId ?>">
                             <input type="hidden" name="produtos" value="<?= htmlspecialchars($listaDeProdutos, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="valor_frete" value="<?= number_format($valorFrete, 2, '.', '') ?>">
                             <input type="hidden" name="total" value="<?= number_format($totalFinal, 2, '.', '') ?>">
 
-                                <div class="mb-3">
+                            <div class="mb-3">
                                 <label class="form-label d-block">Forma de pagamento</label>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="forma_pagamento" id="forma_pix" value="pix" <?= $formaPagamento === 'pix' ? 'checked' : '' ?>>
@@ -293,7 +389,7 @@
                     <div class="card-body p-4 d-flex flex-column gap-3">
                         <h2 class="h4 mb-1">Resumo do pagamento</h2>
 
-                        <div>
+                        <div class="border-top pt-3 mt-1">
                             <p class="mb-1 text-body-secondary">
                                 Produtos: R$ <?= number_format($subtotalProdutos, 2, ',', '.') ?>
                             </p>
@@ -307,42 +403,47 @@
                         </div>
 
                         <?php if ($dadosCobranca): ?>
-                            <hr class="my-1">
+                            <div class="border-top pt-3 mt-1 d-flex flex-column gap-2">
+                                <?php if ($dadosCobranca['forma'] === 'pix'): ?>
+                                    <?php if ($dadosCobranca['qr_code_base64'] !== ''): ?>
+                                        <div class="text-center">
+                                            <img
+                                                src="data:image/png;base64,<?= htmlspecialchars($dadosCobranca['qr_code_base64'], ENT_QUOTES, 'UTF-8') ?>"
+                                                alt="QR Code Pix"
+                                                class="img-fluid border rounded p-2"
+                                                style="max-width: 220px;"
+                                            >
+                                        </div>
+                                    <?php endif; ?>
 
-                            <?php if ($dadosCobranca['forma'] === 'pix'): ?>
-                                <?php if ($dadosCobranca['qr_code_base64'] !== ''): ?>
-                                    <div class="text-center">
-                                        <img
-                                            src="data:image/png;base64,<?= htmlspecialchars($dadosCobranca['qr_code_base64'], ENT_QUOTES, 'UTF-8') ?>"
-                                            alt="QR Code Pix"
-                                            class="img-fluid border rounded p-2"
-                                            style="max-width: 220px;"
-                                        >
-                                    </div>
+                                    <?php if ($dadosCobranca['qr_code'] !== ''): ?>
+                                        <div>
+                                            <label for="pix_copia_cola" class="form-label fw-semibold">Pix copia e cola</label>
+                                            <textarea
+                                                id="pix_copia_cola"
+                                                class="form-control"
+                                                rows="3"
+                                                readonly
+                                            ><?= htmlspecialchars($dadosCobranca['qr_code'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                                        </div>
+                                    <?php endif; ?>
+                                <?php elseif ($dadosCobranca['link_boleto'] !== ''): ?>
+                                    <a
+                                        href="<?= htmlspecialchars($dadosCobranca['link_boleto'], ENT_QUOTES, 'UTF-8') ?>"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn btn-primary"
+                                    >
+                                        <i class="bi bi-upc-scan"></i> Abrir / imprimir
+                                    </a>
                                 <?php endif; ?>
-
-                                <?php if ($dadosCobranca['qr_code'] !== ''): ?>
-                                    <div>
-                                        <label for="pix_copia_cola" class="form-label fw-semibold">Pix copia e cola</label>
-                                        <textarea
-                                            id="pix_copia_cola"
-                                            class="form-control"
-                                            rows="3"
-                                            readonly
-                                        ><?= htmlspecialchars($dadosCobranca['qr_code'], ENT_QUOTES, 'UTF-8') ?></textarea>
-                                    </div>
-                                <?php endif; ?>
-                            <?php elseif ($dadosCobranca['link_boleto'] !== ''): ?>
-                                <a
-                                    href="<?= htmlspecialchars($dadosCobranca['link_boleto'], ENT_QUOTES, 'UTF-8') ?>"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="btn btn-primary"
-                                >
-                                    <i class="bi bi-upc-scan"></i> Abrir / imprimir
-                                </a>
-                            <?php endif; ?>
+                            </div>
                         <?php endif; ?>
+
+                        <div>
+                            <strong><i class="bi bi-geo-alt text-secondary"></i> Origem do envio</strong>
+                            <p class="mb-0 text-body-secondary">Americana - SP</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -352,4 +453,3 @@
     <script src="/js/app.js"></script>
 </body>
 </html>
-

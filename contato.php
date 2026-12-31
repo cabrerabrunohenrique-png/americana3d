@@ -231,6 +231,9 @@
             </div>
         </div>
     </main>
+     <footer class="rodape">
+        <p>© Americana 3D | Impressão 3D com criatividade e qualidade</p>
+    </footer>
 
     <script src="/js/app.js"></script>
 </body>
